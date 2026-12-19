@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SATA-transp Lite v3.2 — умный AI-ассистент кода, транспилятор на 14 языков и векторный SVG-движок от ZETIM GAMES.">
+<title>SATA-transp Lite v3.2 — AI Code Studio &amp; 14-Lang Transpiler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="24" height="24" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="#00f2fe" stroke-width="6"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#ff0055" stroke-width="4" stroke-dasharray="40 20"/>
+      <text x="50" y="58" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="bold" font-size="28">&lt;/&gt;</text>
+    </svg>
+    <span class="logo">SATA-transp <small>v3.2 AI</small></span>
+  </div>
+  <div class="controls">
+    <select id="sLang">
+      <option value="python" selected>Python</option>
+      <option value="javascript">JavaScript</option>
+      <option value="typescript">TypeScript</option>
+      <option value="pascal">PascalABC</option>
+      <option value="cpp">C++</option>
+      <option value="csharp">C#</option>
+      <option value="java">Java</option>
+      <option value="rust">Rust</option>
+      <option value="go">Go</option>
+      <option value="php">PHP</option>
+      <option value="lua">Lua</option>
+      <option value="ruby">Ruby</option>
+      <option value="kotlin">Kotlin</option>
+      <option value="swift">Swift</option>
+    </select>
+    <span class="arrow">➔</span>
+    <select id="dLang">
+      <option value="python">Python</option>
+      <option value="javascript" selected>JavaScript</option>
+      <option value="typescript">TypeScript</option>
+      <option value="pascal">PascalABC</option>
+      <option value="cpp">C++</option>
+      <option value="csharp">C#</option>
+      <option value="java">Java</option>
+      <option value="rust">Rust</option>
+      <option value="go">Go</option>
+      <option value="php">PHP</option>
+      <option value="lua">Lua</option>
+      <option value="ruby">Ruby</option>
+      <option value="kotlin">Kotlin</option>
+      <option value="swift">Swift</option>
+    </select>
+    <button type="button" class="pri" id="btnTranspile">⚡ Перевести</button>
+    <button type="button" class="suc" id="btnRun">▶ Запуск</button>
+    <button type="button" id="btnSwap" title="Поменять языки">⇄</button>
+    <button type="button" id="btnFlow">🔀 Схема</button>
+    <button type="button" id="btnExport">💾 Скачать</button>
+    <button type="button" class="doc-btn" id="btnDocs">📖 О v3.2</button>
+  </div>
+</header>
+
+<div class="ai-bar" id="aiBar">
+  <span class="ai-badge">AI ENGINE v3.2</span>
+  <input id="aiIn" placeholder="Опиши задачу: бинарный поиск, матрица, RPG бой, шифр, API, игра на Rust, гонки...">
+  <button type="button" class="pur" id="btnAi">🪄 Создать</button>
+  <button type="button" class="ai-tool" id="btnAiFix" title="Найти и исправить ошибки в коде">🛠 Фикс</button>
+  <button type="button" class="ai-tool" id="btnAiOpt" title="Улучшить и оптимизировать код">⚡ Оптимиз.</button>
+  <button type="button" class="ai-tool" id="btnAiExplain" title="Подробный разбор алгоритма">🧠 Объяснить</button>
+</div>
+
+<main class="workspace" id="ideView">
+  <aside class="col sidebar">
+    <div class="hdr"><span>ШАБЛОНЫ И ИГРЫ</span></div>
+    <div class="list" id="tplList">
+      <button type="button" class="tpl" data-tpl="0">🏎 SVG Гонки (Неон)</button>
+      <button type="button" class="tpl" data-tpl="1">🐍 SVG Змейка</button>
+      <button type="button" class="tpl" data-tpl="2">⚔️ Мини-RPG Бой</button>
+      <button type="button" class="tpl" data-tpl="3">🔍 Бинарный поиск</button>
+      <button type="button" class="tpl" data-tpl="4">🔐 Шифр Цезаря</button>
+      <button type="button" class="tpl" data-tpl="5">🌀 Фибоначчи (While)</button>
+      <button type="button" class="tpl" data-tpl="6">🧮 Калькулятор</button>
+    </div>
+  </aside>
+
+  <section class="col editor-col">
+    <div class="hdr">
+      <span id="sLbl">PYTHON</span>
+      <button type="button" class="mini-btn" data-copy="src">Копировать</button>
+    </div>
+    <textarea id="src" spellcheck="false"></textarea>
+  </section>
+
+  <section class="col editor-col">
+    <div class="hdr">
+      <span id="dLbl">JAVASCRIPT</span>
+      <button type="button" class="mini-btn" data-copy="dst">Копировать</button>
+    </div>
+    <textarea id="dst" readonly></textarea>
+  </section>
+
+  <aside class="col output-col">
+    <div class="hdr">
+      <span>ВЫВОД</span>
+      <div class="tabs">
+        <button type="button" class="tab act" data-v="vTerm">Терминал</button>
+        <button type="button" class="tab" data-v="vGame">SVG Холст</button>
+        <button type="button" class="tab" data-v="vFlow">Схема</button>
+        <button type="button" class="tab" data-v="vCalc">Кальк</button>
+      </div>
+    </div>
+
+    <div class="view act" id="vTerm">
+      <div id="term"></div>
+    </div>
+
+    <div class="view" id="vGame">
+      <div class="svg-stage">
+        <div class="hud" id="hud">SVG Engine | Стрелки / WASD | Пробел — Нитро</div>
+        <svg id="svgCanvas" viewBox="0 0 300 340" width="300" height="340"></svg>
+        <div class="touch-pad">
+          <button type="button" id="padLeft">◀</button>
+          <button type="button" id="padUp">▲</button>
+          <button type="button" id="padDown">▼</button>
+          <button type="button" id="padRight">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="vFlow">
+      <div id="flow"></div>
+    </div>
+
+    <div class="view" id="vCalc">
+      <div class="cgrid" id="cgrid">
+        <div class="cscr" id="cscr">0</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<section class="docs-view" id="docsView">
+  <div class="docs-card">
+    <h1>⚡ SATA-transp Lite v3.2 — Расширенный AI-движок</h1>
+    <p>Обновлённая модульная среда разработки от ZETIM GAMES с интеллектуальным генератором алгоритмов, авто-исправлением синтаксиса и разбором кода.</p>
+    <div class="docs-grid">
+      <div class="d-box">
+        <h3>🤖 Умный AI-Синтезатор кода</h3>
+        <p>Распознаёт сложные запросы (поиск, сортировки, шифры, игры, матрицы, генераторы), умеет сразу выбирать целевой язык из запроса (например, «напиши на Rust») и генерировать рабочие функции.</p>
+      </div>
+      <div class="d-box">
+        <h3>🛠 AI-Инструменты рефакторинга</h3>
+        <p>Кнопки <b>Фикс</b> (чинит пропущенные двоеточия, скобки и операторы), <b>Оптимиз.</b> (чистит код и ускоряет циклы) и <b>Объяснить</b> (пошагово разбирает логику в терминале).</p>
+      </div>
+      <div class="d-box">
+        <h3>🌐 14 языков + циклы While</h3>
+        <p>Транспиляция функций, <code>if/else</code>, <code>for</code>, <code>while</code>, массивов и логических операторов между 14 языками программирования.</p>
+      </div>
+    </div>
+    <button type="button" class="pri" id="btnBackIde" style="margin-top:16px">⬅ Вернуться в редактор</button>
+  </div>
+</section>
+
+<script src="engine.js?v=3.2"></script>
+</body>
+</html>
